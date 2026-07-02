@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernplattform – Von Konto zu Bank (interaktiv)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#f0f4f8;color:#1e293b;line-height:1.65;min-height:100vh}
+.container{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+code{font-family:Consolas,'Courier New',monospace;background:#e8eef5;padding:1px 6px;border-radius:4px;font-size:.86em;color:#0f3d2e}
+pre{font-family:Consolas,'Courier New',monospace;background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:.85rem;line-height:1.55;margin:12px 0}
+pre .kw{color:#93c5fd}pre .str{color:#fca5a5}pre .cm{color:#6b7f99;font-style:italic}pre .num{color:#fcd34d}pre .cls{color:#86efac}
+h2{font-size:1.35rem;margin-bottom:8px}
+h3{font-size:1.05rem;margin:16px 0 6px}
+p{margin:8px 0}
+ul,ol{margin:8px 0 8px 24px}
+li{margin:4px 0}
+
+/* Header */
+.page-header{background:linear-gradient(135deg,#14532d 0%,#16a34a 100%);color:#fff;padding:30px 34px;border-radius:16px;margin-bottom:16px;box-shadow:0 6px 24px rgba(20,83,45,.35)}
+.page-header h1{font-size:1.7rem;margin-bottom:6px}
+.page-header .sub{font-size:.92rem;opacity:.92}
+.tag{display:inline-block;background:rgba(255,255,255,.22);border-radius:12px;padding:2px 12px;font-size:.75rem;font-weight:700;margin:6px 6px 0 0}
+
+/* Sticky progress */
+.progress-wrap{position:sticky;top:0;z-index:50;background:#fff;border-radius:0 0 12px 12px;box-shadow:0 3px 12px rgba(0,0,0,.12);padding:10px 18px;margin-bottom:20px}
+.progress-label{font-size:.8rem;color:#475569;display:flex;justify-content:space-between;margin-bottom:4px}
+.pbar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.pbar-fill{height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .4s}
+
+/* Chapters and cards */
+.chapter{background:#fff;border-radius:14px;padding:24px 28px;margin-bottom:22px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.chapter-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.chap-num{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#14532d;color:#fff;font-weight:800;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.chapter h2{margin:0}
+.chapter .lead{color:#475569;font-size:.92rem}
+
+.infobox{border-left:5px solid #16a34a;background:#f0fdf4;border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.infobox.blue{border-color:#2563eb;background:#eff6ff}
+.infobox.orange{border-color:#ea580c;background:#fff7ed}
+.infobox .ib-title{font-weight:700;margin-bottom:4px}
+
+table.ctable{border-collapse:collapse;width:100%;margin:12px 0;font-size:.88rem}
+table.ctable th{background:#14532d;color:#fff;padding:8px 10px;text-align:left}
+table.ctable td{border:1px solid #cbd5e1;padding:7px 10px;vertical-align:top}
+table.ctable tr:nth-child(even){background:#f8fafc}
+
+/* Tasks */
+.task{border:2px solid #d1d5db;border-radius:12px;padding:18px 20px;margin:18px 0;background:#fafcff}
+.task.done{border-color:#16a34a;background:#f6fef8}
+.task-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.task-badge{background:#ea580c;color:#fff;font-size:.72rem;font-weight:800;border-radius:8px;padding:3px 10px;letter-spacing:.4px}
+.task-badge.quiz{background:#7c3aed}
+.task-head h3{margin:0;font-size:1rem}
+.task-done-mark{margin-left:auto;font-size:1.2rem;display:none}
+.task.done .task-done-mark{display:block}
+
+textarea.code-input{width:100%;min-height:150px;font-family:Consolas,'Courier New',monospace;font-size:.87rem;line-height:1.5;padding:12px 14px;border:1.5px solid #94a3b8;border-radius:8px;background:#0f172a;color:#e2e8f0;resize:vertical;tab-size:4}
+textarea.code-input:focus{outline:2px solid #16a34a}
+textarea.text-input{width:100%;min-height:80px;font-size:.9rem;padding:10px 12px;border:1.5px solid #94a3b8;border-radius:8px;resize:vertical}
+
+.checklist{list-style:none;margin:10px 0 4px;padding:0;font-size:.85rem}
+.checklist li{padding:2px 0 2px 26px;position:relative;color:#64748b}
+.checklist li::before{content:'○';position:absolute;left:4px;color:#94a3b8;font-weight:700}
+.checklist li.ok{color:#15803d}
+.checklist li.ok::before{content:'✔';color:#16a34a}
+.check-status{font-size:.8rem;color:#64748b;margin-top:4px}
+
+.btn{display:inline-block;border:none;border-radius:8px;padding:9px 18px;font-size:.88rem;font-weight:700;cursor:pointer;margin:10px 8px 0 0;transition:all .2s}
+.btn-sol{background:#14532d;color:#fff}
+.btn-sol:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.btn-sol:not(:disabled):hover{background:#166534}
+.btn-check{background:#2563eb;color:#fff}
+.btn-check:hover{background:#1d4ed8}
+.btn-sim{background:#16a34a;color:#fff}
+.btn-sim:hover{background:#15803d}
+.btn-sim.alt{background:#475569}
+
+.solution{display:none;margin-top:14px;border:2px dashed #16a34a;border-radius:10px;padding:14px 16px;background:#f0fdf4}
+.solution.open{display:block}
+.solution .sol-title{font-weight:800;color:#14532d;margin-bottom:6px}
+.lock-hint{font-size:.8rem;color:#b45309;margin-top:6px}
+
+/* Multiple choice */
+.mc-opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 14px;margin:6px 0;font-size:.9rem;cursor:pointer;transition:all .15s}
+.mc-opt:hover{border-color:#16a34a;background:#f0fdf4}
+.mc-opt.right{border-color:#16a34a;background:#dcfce7;font-weight:700}
+.mc-opt.wrong{border-color:#dc2626;background:#fee2e2}
+.mc-feedback{font-size:.85rem;margin-top:6px;display:none}
+.mc-feedback.show{display:block}
+
+/* Simulator */
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media(max-width:700px){.sim-grid{grid-template-columns:1fr}}
+.sim-panel{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px}
+.sim-panel h3{margin-top:0}
+.sim-panel label{font-size:.8rem;font-weight:700;color:#475569;display:block;margin-top:8px}
+.sim-panel input,.sim-panel select{width:100%;padding:7px 10px;border:1.5px solid #94a3b8;border-radius:6px;font-size:.88rem;margin-top:2px}
+.sim-console{background:#0f172a;color:#4ade80;font-family:Consolas,'Courier New',monospace;font-size:.8rem;border-radius:10px;padding:12px 14px;height:260px;overflow-y:auto;margin-top:12px;white-space:pre-wrap}
+.sim-console .err{color:#f87171}
+.sim-console .info{color:#93c5fd}
+table.konten{border-collapse:collapse;width:100%;font-size:.84rem;margin-top:10px}
+table.konten th{background:#334155;color:#fff;padding:6px 8px;text-align:left}
+table.konten td{border:1px solid #cbd5e1;padding:5px 8px}
+.footer{text-align:center;font-size:.78rem;color:#94a3b8;margin-top:30px}
+.hidden{display:none}
+
+/* Code-Konto-Button und Modal */
+.progress-top{display:flex;align-items:center;gap:14px}
+.progress-top .pwrap{flex:1}
+.btn-konto{background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.btn-konto:hover{background:#115e59}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:100;padding:18px}
+.modal-overlay.open{display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:14px;max-width:880px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #e2e8f0}
+.modal-head h2{font-size:1.1rem;color:#14532d;margin:0}
+.modal-close{background:#e2e8f0;border:none;border-radius:8px;width:34px;height:34px;font-size:1rem;font-weight:700;cursor:pointer}
+.modal-close:hover{background:#cbd5e1}
+.modal-body{overflow-y:auto;padding:12px 20px 20px}
+.modal-body pre{margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ================= HEADER ================= -->
+<div class="page-header">
+  <h1>🏦 Von der Klasse <em>Konto</em> zur Klasse <em>Bank</em></h1>
+  <div class="sub">Interaktive Lernplattform · Informatik Klasse 9 · Objektorientierte Programmierung in Java</div>
+  <div>
+    <span class="tag">ArrayList</span><span class="tag">Assoziation</span><span class="tag">Schleifen</span><span class="tag">null</span><span class="tag">import</span><span class="tag">static</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top">
+    <div class="pwrap">
+      <div class="progress-label"><span>Dein Fortschritt</span><span id="progText">0 von 0 Aufgaben erledigt</span></div>
+      <div class="pbar"><div class="pbar-fill" id="progFill"></div></div>
+    </div>
+    <button class="btn-konto" onclick="toggleKontoModal(true)" title="Quellcode der Klasse Konto nachschlagen">📄 Code Konto</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: QUELLCODE KLASSE KONTO ================= -->
+<div class="modal-overlay" id="kontoModal" onclick="if(event.target===this)toggleKontoModal(false)">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📄 Quellcode: Die erweiterte Klasse Konto</h2>
+      <button class="modal-close" onclick="toggleKontoModal(false)" title="Schließen">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.85rem;color:#475569">Hier kannst du jederzeit nachschauen, wie die Methoden der Klasse <code>Konto</code> programmiert wurden. Die <code>main</code>-Methode (Demo) ist hier weggelassen.</p>
+<pre><span class="cm">/**
+ * Die Klasse Konto modelliert ein einfaches Bankkonto.
+ */</span>
+<span class="kw">public class</span> <span class="cls">Konto</span> {
+
+    <span class="cm">// ----------- Attribute (Instanzvariablen) -----------</span>
+    String inhaber;              <span class="cm">// Name des Kontoinhabers</span>
+    <span class="kw">double</span> kontostand;           <span class="cm">// Aktueller Kontostand in Euro</span>
+    <span class="kw">int</span> kontonummer;             <span class="cm">// Eindeutige Kontonummer</span>
+    <span class="kw">double</span> ueberziehungsLimit;   <span class="cm">// Erlaubte Überziehung (z. B. 500.0 → bis -500 €)</span>
+
+    <span class="cm">// ----------- Konstruktor -----------</span>
+    <span class="kw">public</span> <span class="cls">Konto</span>(<span class="kw">int</span> nummer, String name, <span class="kw">double</span> startBetrag, <span class="kw">double</span> limit) {
+        kontonummer        = nummer;
+        inhaber            = name;
+        kontostand         = startBetrag;
+        ueberziehungsLimit = limit;
+    }
+
+    <span class="cm">// ----------- Methoden -----------</span>
+
+    <span class="cm">/** Zahlt einen positiven Betrag auf das Konto ein. */</span>
+    <span class="kw">public void</span> einzahlen(<span class="kw">double</span> betrag) {
+        <span class="kw">if</span> (betrag &gt; <span class="num">0</span>) {
+            kontostand = kontostand + betrag;
+            System.out.println(<span class="str">"Einzahlung: "</span> + betrag + <span class="str">" Euro auf Konto "</span> + kontonummer);
+        } <span class="kw">else</span> {
+            System.out.println(<span class="str">"Fehler: Einzahlungsbetrag muss positiv sein."</span>);
+        }
+    }
+
+    <span class="cm">/** Hebt einen Betrag ab, sofern das Überziehungslimit nicht überschritten wird. */</span>
+    <span class="kw">public void</span> abheben(<span class="kw">double</span> betrag) {
+        <span class="kw">if</span> (betrag &lt;= <span class="num">0</span>) {
+            System.out.println(<span class="str">"Fehler: Abhebebetrag muss positiv sein."</span>);
+            <span class="kw">return</span>;  <span class="cm">// Methode wird hier sofort abgebrochen!</span>
+        }
+        <span class="kw">if</span> (kontostand - betrag &gt;= -ueberziehungsLimit) {
+            kontostand = kontostand - betrag;
+            System.out.println(<span class="str">"Abhebung: "</span> + betrag + <span class="str">" Euro von Konto "</span> + kontonummer);
+        } <span class="kw">else</span> {
+            System.out.println(<span class="str">"Fehler: Abhebung abgelehnt – Überziehungslimit von "</span>
+                    + ueberziehungsLimit + <span class="str">" Euro würde überschritten."</span>);
+        }
+    }
+
+    <span class="cm">/** Überweist einen Betrag von diesem Konto auf ein anderes Konto. */</span>
+    <span class="kw">public void</span> ueberweisen(<span class="kw">double</span> betrag, <span class="cls">Konto</span> zielKonto) {
+        System.out.println(<span class="str">"Überweisung von Konto "</span> + kontonummer
+                + <span class="str">" an Konto "</span> + zielKonto.kontonummer + <span class="str">": "</span> + betrag + <span class="str">" Euro"</span>);
+        <span class="kw">if</span> (kontostand - betrag &gt;= -ueberziehungsLimit) {
+            kontostand = kontostand - betrag;                       <span class="cm">// Betrag abziehen</span>
+            zielKonto.kontostand = zielKonto.kontostand + betrag;   <span class="cm">// Betrag gutschreiben</span>
+            System.out.println(<span class="str">"Überweisung erfolgreich."</span>);
+        } <span class="kw">else</span> {
+            System.out.println(<span class="str">"Fehler: Überweisung abgelehnt – nicht genug Guthaben."</span>);
+        }
+    }
+
+    <span class="cm">/** Schreibt Zinsen gut (Zinssatz in Prozent, nur bei positivem Kontostand). */</span>
+    <span class="kw">public void</span> zinsenGutschreiben(<span class="kw">double</span> zinssatzInProzent) {
+        <span class="kw">if</span> (kontostand &gt; <span class="num">0</span>) {
+            <span class="kw">double</span> zinsbetrag = kontostand * zinssatzInProzent / <span class="num">100</span>;
+            kontostand = kontostand + zinsbetrag;
+            System.out.println(<span class="str">"Zinsen ("</span> + zinssatzInProzent + <span class="str">" %): +"</span>
+                    + zinsbetrag + <span class="str">" Euro auf Konto "</span> + kontonummer);
+        } <span class="kw">else</span> {
+            System.out.println(<span class="str">"Keine Zinsen – Kontostand nicht positiv."</span>);
+        }
+    }
+
+    <span class="cm">/** Gibt den aktuellen Kontostand auf der Konsole aus. */</span>
+    <span class="kw">public void</span> kontostandAusgeben() {
+        System.out.println(<span class="str">"Konto "</span> + kontonummer + <span class="str">" ("</span> + inhaber
+                + <span class="str">"): "</span> + kontostand + <span class="str">" Euro"</span>);
+    }
+
+    <span class="cm">// ----------- Getter und Setter -----------</span>
+
+    <span class="kw">public double</span> getKontostand()   { <span class="kw">return</span> kontostand; }
+    <span class="kw">public</span> String getInhaber()      { <span class="kw">return</span> inhaber; }
+    <span class="kw">public int</span> getKontonummer()     { <span class="kw">return</span> kontonummer; }
+
+    <span class="kw">public void</span> setInhaber(String neuerName)            { inhaber = neuerName; }
+    <span class="kw">public void</span> setKontostand(<span class="kw">double</span> neuerStand)         { kontostand = neuerStand; }
+    <span class="kw">public void</span> setUeberziehungsLimit(<span class="kw">double</span> neuesLimit) { ueberziehungsLimit = neuesLimit; }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KAPITEL 1 ================= -->
+<div class="chapter">
+  <div class="chapter-head"><div class="chap-num">1</div><div><h2>Wiederholung: Die Klasse Konto</h2><div class="lead">Das kennst du schon – ein kurzer Check, bevor es losgeht.</div></div></div>
+
+  <p>Du hast bereits die erweiterte Klasse <code>Konto</code> programmiert. Sie modelliert ein einzelnes Bankkonto mit diesen <strong>Attributen</strong> und <strong>Methoden</strong>:</p>
+
+  <table class="ctable">
+    <tr><th>Attribute</th><th>Methoden</th></tr>
+    <tr>
+      <td><code>String inhaber</code><br><code>double kontostand</code><br><code>int kontonummer</code><br><code>double ueberziehungsLimit</code></td>
+      <td><code>einzahlen(betrag)</code><br><code>abheben(betrag)</code><br><code>ueberweisen(betrag, zielKonto)</code><br><code>zinsenGutschreiben(zinssatz)</code><br><code>kontostandAusgeben()</code><br>Getter &amp; Setter</td>
+    </tr>
+  </table>
+
+  <p>Ein neues Konto-Objekt entsteht mit dem <strong>Konstruktor</strong>:</p>
+  <pre><span class="cls">Konto</span> k1 = <span class="kw">new</span> <span class="cls">Konto</span>(<span class="num">1001</span>, <span class="str">"Anna"</span>, <span class="num">1000.0</span>, <span class="num">500.0</span>);
+<span class="cm">//        Kontonummer  Inhaber  Startbetrag  Überziehungslimit</span></pre>
+
+  <!-- MC 1 -->
+  <div class="task" id="task-mc1">
+    <div class="task-head"><span class="task-badge quiz">CHECK 1</span><h3>Was passiert bei <code>k1.abheben(2000.0)</code>, wenn k1 den Kontostand 1000 € und das Limit 500 € hat?</h3><span class="task-done-mark">✅</span></div>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc1',false)">Der Kontostand wird auf −1000 € gesetzt.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc1',true)">Die Abhebung wird abgelehnt, weil 1000 − 2000 = −1000 unter dem Limit von −500 liegt.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc1',false)">Das Programm stürzt mit einer Fehlermeldung ab.</button>
+    <div class="mc-feedback" id="fb-task-mc1"></div>
+  </div>
+
+  <!-- MC 2 -->
+  <div class="task" id="task-mc2">
+    <div class="task-head"><span class="task-badge quiz">CHECK 2</span><h3>Welche Aussage über <code>ueberweisen(betrag, zielKonto)</code> ist richtig?</h3><span class="task-done-mark">✅</span></div>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc2',true)">Die Methode bekommt ein <em>anderes Konto-Objekt</em> als Parameter – so können zwei Objekte interagieren.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc2',false)">Die Methode kann nur Geld an Konten derselben Person überweisen.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc2',false)">Die Methode gibt den überwiesenen Betrag als <code>double</code> zurück.</button>
+    <div class="mc-feedback" id="fb-task-mc2"></div>
+  </div>
+
+  <!-- Code-Warmup -->
+  <div class="task" id="task-c0">
+    <div class="task-head"><span class="task-badge">AUFGABE 1</span><h3>Warm-up: Zwei Konten erstellen und interagieren lassen</h3><span class="task-done-mark">✅</span></div>
+    <p>Schreibe Java-Code, der <strong>zwei Konto-Objekte</strong> erstellt (<code>k1</code> für „Anna", <code>k2</code> für „Bernd") und dann <strong>300 €</strong> von k1 an k2 überweist. Zum Schluss soll der Kontostand beider Konten ausgegeben werden.</p>
+    <textarea class="code-input" id="in-task-c0" spellcheck="false" placeholder="// Dein Java-Code hier ...
+Konto k1 = ..."></textarea>
+    <ul class="checklist" id="cl-task-c0"></ul>
+    <div class="check-status" id="st-task-c0"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c0" disabled onclick="toggleSol('task-c0')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c0">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c0">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="cls">Konto</span> k1 = <span class="kw">new</span> <span class="cls">Konto</span>(<span class="num">1001</span>, <span class="str">"Anna"</span>, <span class="num">1000.0</span>, <span class="num">500.0</span>);
+<span class="cls">Konto</span> k2 = <span class="kw">new</span> <span class="cls">Konto</span>(<span class="num">1002</span>, <span class="str">"Bernd"</span>, <span class="num">200.0</span>, <span class="num">100.0</span>);
+
+k1.ueberweisen(<span class="num">300.0</span>, k2);   <span class="cm">// k1: 700 €, k2: 500 €</span>
+
+k1.kontostandAusgeben();
+k2.kontostandAusgeben();</pre>
+      <p><strong>Wichtig:</strong> Bei <code>k1.ueberweisen(300.0, k2)</code> wird das Objekt <code>k2</code> als Parameter übergeben. Genau diese Idee – <em>Objekte kennen andere Objekte</em> – brauchen wir gleich für die Klasse <code>Bank</code>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KAPITEL 2 ================= -->
+<div class="chapter">
+  <div class="chapter-head"><div class="chap-num">2</div><div><h2>Das Problem: Eine Bank hat viele Konten</h2><div class="lead">Warum brauchen wir überhaupt eine neue Klasse?</div></div></div>
+
+  <p>Stell dir eine echte Bank vor: Sie verwaltet <strong>tausende Konten</strong>. In unserem bisherigen Programm mussten wir jedes Konto einzeln als Variable anlegen:</p>
+  <pre><span class="cls">Konto</span> k1 = <span class="kw">new</span> <span class="cls">Konto</span>(<span class="num">1001</span>, <span class="str">"Anna"</span>, <span class="num">1000.0</span>, <span class="num">500.0</span>);
+<span class="cls">Konto</span> k2 = <span class="kw">new</span> <span class="cls">Konto</span>(<span class="num">1002</span>, <span class="str">"Bernd"</span>, <span class="num">200.0</span>, <span class="num">100.0</span>);
+<span class="cls">Konto</span> k3 = ...  <span class="cm">// und k4, k5, k6 ... das wird schnell unübersichtlich!</span></pre>
+
+  <p>Das hat drei große Nachteile:</p>
+  <ul>
+    <li>Wir müssen <strong>vorher wissen</strong>, wie viele Konten es geben wird.</li>
+    <li>Niemand vergibt automatisch die <strong>Kontonummern</strong> – wir könnten uns vertippen und Nummern doppelt vergeben.</li>
+    <li>Es gibt keinen Ort, an dem <strong>alle Konten gemeinsam</strong> verwaltet werden (z.&nbsp;B. „zeige alle Konten an" oder „berechne das Gesamtguthaben").</li>
+  </ul>
+
+  <div class="infobox">
+    <div class="ib-title">💡 Die Lösung: eine Klasse Bank</div>
+    Wir schreiben eine neue Klasse <code>Bank</code>, die <strong>beliebig viele Konto-Objekte in einer Liste speichert</strong> und Methoden anbietet, um Konten zu eröffnen, zu suchen und auszuwerten. Die Bank wird zur <em>Verwalterin</em> der Konto-Objekte.
+  </div>
+
+  <h3>Assoziation: Bank „hat" Konten</h3>
+  <p>Wenn eine Klasse Objekte einer anderen Klasse kennt und benutzt, nennt man das eine <strong>Assoziation</strong> („hat-eine"-Beziehung):</p>
+  <ul>
+    <li><strong>Bank kennt Konto:</strong> Die Bank speichert Konto-Objekte in einer Liste und ruft deren Methoden auf (z.&nbsp;B. <code>k.getKontonummer()</code>).</li>
+    <li><strong>Konto kennt Bank <em>nicht</em>:</strong> Die Klasse Konto hat keine Variable vom Typ Bank. Die Beziehung ist einseitig.</li>
+  </ul>
+
+  <div class="task" id="task-mc3">
+    <div class="task-head"><span class="task-badge quiz">CHECK 3</span><h3>Woran erkennt man im Code, dass Bank eine Assoziation zu Konto hat?</h3><span class="task-done-mark">✅</span></div>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc3',false)">Die Klasse Bank erbt von der Klasse Konto (<code>extends Konto</code>).</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc3',true)">Die Klasse Bank besitzt ein Attribut, das Konto-Objekte speichert, und ruft deren Methoden auf.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc3',false)">Beide Klassen stehen in derselben Datei.</button>
+    <div class="mc-feedback" id="fb-task-mc3"></div>
+  </div>
+</div>
+
+<!-- ================= KAPITEL 3 ================= -->
+<div class="chapter">
+  <div class="chapter-head"><div class="chap-num">3</div><div><h2>Neue Werkzeuge: ArrayList, Schleifen und null</h2><div class="lead">Diese drei Konzepte brauchst du für die Klasse Bank.</div></div></div>
+
+  <h3>3.1 Die ArrayList – eine Liste, die mitwächst</h3>
+  <p>Eine <code>ArrayList</code> ist eine Liste, die <strong>beliebig viele Objekte</strong> speichern kann. Anders als ein normales Array muss ihre Größe <strong>nicht vorher festgelegt</strong> werden – sie wächst automatisch mit jedem neuen Eintrag.</p>
+  <pre><span class="cm">// ganz oben in der Datei, VOR der Klasse:</span>
+<span class="kw">import</span> java.util.ArrayList;
+
+<span class="cm">// eine Liste, die nur Konto-Objekte aufnehmen darf:</span>
+ArrayList&lt;<span class="cls">Konto</span>&gt; kontenListe = <span class="kw">new</span> ArrayList&lt;<span class="cls">Konto</span>&gt;();</pre>
+  <p>Der Typ in den spitzen Klammern <code>&lt;Konto&gt;</code> legt fest, <em>was</em> die Liste speichern darf. Die wichtigsten Methoden:</p>
+  <table class="ctable">
+    <tr><th>Methode</th><th>Bedeutung</th><th>Beispiel</th></tr>
+    <tr><td><code>add(objekt)</code></td><td>hängt ein Objekt hinten an die Liste an</td><td><code>kontenListe.add(neuesKonto);</code></td></tr>
+    <tr><td><code>get(i)</code></td><td>liefert das Objekt an Position <code>i</code> (Zählung ab 0!)</td><td><code>kontenListe.get(0)</code> → erstes Konto</td></tr>
+    <tr><td><code>size()</code></td><td>liefert die Anzahl der Einträge</td><td><code>kontenListe.size()</code> → z. B. 3</td></tr>
+    <tr><td><code>isEmpty()</code></td><td>liefert <code>true</code>, wenn die Liste leer ist</td><td><code>if (kontenListe.isEmpty()) ...</code></td></tr>
+  </table>
+
+  <div class="infobox orange">
+    <div class="ib-title">⚠ Häufiger Fehler</div>
+    Eine ArrayList muss mit <code>new ArrayList&lt;Konto&gt;()</code> <strong>erstellt</strong> werden, bevor man sie benutzt. Vergisst man das, ist die Variable <code>null</code> – und das Programm stürzt beim ersten <code>add(...)</code> mit einer <code>NullPointerException</code> ab.
+  </div>
+
+  <h3>3.2 Zwei Schleifenarten zum Durchlaufen der Liste</h3>
+  <p>Um <em>alle</em> Konten der Liste zu bearbeiten, gibt es zwei Möglichkeiten:</p>
+  <pre><span class="cm">// 1) for-each-Schleife: "Für jedes Konto k in der kontenListe ..."</span>
+<span class="kw">for</span> (<span class="cls">Konto</span> k : kontenListe) {
+    System.out.println(k.getInhaber());
+}
+
+<span class="cm">// 2) Index-Schleife: zählt mit i von 0 bis size()-1</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; kontenListe.size(); i++) {
+    kontenListe.get(i).kontostandAusgeben();
+}</pre>
+  <p><strong>Wann welche?</strong> Die for-each-Schleife ist kürzer und lesbarer, wenn man nur jedes Element nacheinander braucht. Die Index-Schleife nimmt man, wenn man die Position <code>i</code> selbst benötigt.</p>
+
+  <h3>3.3 null – „kein Objekt vorhanden"</h3>
+  <p><code>null</code> ist ein besonderer Wert und bedeutet: <em>Diese Variable zeigt auf kein Objekt.</em> Wir nutzen ihn als Rückgabewert, wenn eine Suche <strong>erfolglos</strong> war. Wer ein Suchergebnis benutzt, muss es vorher prüfen:</p>
+  <pre><span class="cls">Konto</span> gefunden = meineBank.kontoSuchen(<span class="num">9999</span>);
+<span class="kw">if</span> (gefunden != <span class="kw">null</span>) {
+    gefunden.kontostandAusgeben();   <span class="cm">// nur ausführen, wenn wirklich ein Konto da ist!</span>
+}</pre>
+
+  <div class="task" id="task-mc4">
+    <div class="task-head"><span class="task-badge quiz">CHECK 4</span><h3>Warum verwenden wir eine ArrayList statt eines normalen Arrays?</h3><span class="task-done-mark">✅</span></div>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc4',false)">Weil ein Array keine Objekte speichern kann.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc4',false)">Weil eine ArrayList schneller ist als ein Array.</button>
+    <button class="mc-opt" onclick="mcAnswer(this,'task-mc4',true)">Weil bei einer Bank nicht im Voraus bekannt ist, wie viele Konten eröffnet werden – die ArrayList wächst dynamisch.</button>
+    <div class="mc-feedback" id="fb-task-mc4"></div>
+  </div>
+
+  <div class="task" id="task-c1">
+    <div class="task-head"><span class="task-badge">AUFGABE 2</span><h3>ArrayList üben</h3><span class="task-done-mark">✅</span></div>
+    <p>Schreibe Java-Code, der eine <code>ArrayList</code> namens <code>namen</code> für <code>String</code>-Objekte erstellt, die Namen <code>"Anna"</code> und <code>"Bernd"</code> hinzufügt und anschließend die <strong>Anzahl der Einträge</strong> ausgibt.</p>
+    <textarea class="code-input" id="in-task-c1" spellcheck="false" placeholder="ArrayList<String> namen = ..."></textarea>
+    <ul class="checklist" id="cl-task-c1"></ul>
+    <div class="check-status" id="st-task-c1"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c1" disabled onclick="toggleSol('task-c1')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c1">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c1">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre>ArrayList&lt;String&gt; namen = <span class="kw">new</span> ArrayList&lt;String&gt;();
+namen.add(<span class="str">"Anna"</span>);
+namen.add(<span class="str">"Bernd"</span>);
+System.out.println(namen.size());   <span class="cm">// Ausgabe: 2</span></pre>
+      <p>Beachte: <code>size()</code> liefert die Anzahl (hier 2), <code>get(0)</code> würde <code>"Anna"</code> liefern – die Zählung beginnt bei 0.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KAPITEL 4 ================= -->
+<div class="chapter">
+  <div class="chapter-head"><div class="chap-num">4</div><div><h2>Schritt für Schritt: Die Klasse Bank programmieren</h2><div class="lead">In 7 Schritten zur fertigen Klasse – jeder Schritt baut auf dem vorherigen auf.</div></div></div>
+
+  <p>Jetzt bauen wir gemeinsam die Klasse <code>Bank</code>. Bearbeite die Schritte <strong>der Reihe nach</strong>. Schreibe deinen Code jeweils zuerst selbst in das Eingabefeld – die Musterlösung öffnet sich erst, wenn du schon einen Teil programmiert hast.</p>
+
+  <!-- Schritt 1 -->
+  <h3>Schritt 1: Klassengerüst und Attribute</h3>
+  <p>Die Bank braucht drei Attribute:</p>
+  <ul>
+    <li><code>String bankName</code> – der Name der Bank,</li>
+    <li><code>ArrayList&lt;Konto&gt; kontenListe</code> – die Liste aller verwalteten Konten,</li>
+    <li><code>int naechsteKontonummer</code> – ein Zähler, damit jede Kontonummer <strong>automatisch und eindeutig</strong> vergeben wird.</li>
+  </ul>
+  <p>Und ganz oben in der Datei – noch vor <code>public class Bank</code> – muss die <code>import</code>-Anweisung stehen, damit Java die ArrayList kennt.</p>
+
+  <div class="task" id="task-c2">
+    <div class="task-head"><span class="task-badge">AUFGABE 3</span><h3>Schreibe das Klassengerüst mit import und den drei Attributen</h3><span class="task-done-mark">✅</span></div>
+    <textarea class="code-input" id="in-task-c2" spellcheck="false" placeholder="import ...
+
+public class Bank {
+    // drei Attribute ...
+}"></textarea>
+    <ul class="checklist" id="cl-task-c2"></ul>
+    <div class="check-status" id="st-task-c2"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c2" disabled onclick="toggleSol('task-c2')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c2">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c2">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">public class</span> <span class="cls">Bank</span> {
+
+    String bankName;                  <span class="cm">// Name der Bank</span>
+    ArrayList&lt;<span class="cls">Konto</span>&gt; kontenListe;     <span class="cm">// Liste aller Konten</span>
+    <span class="kw">int</span> naechsteKontonummer;          <span class="cm">// Zähler für Kontonummern</span>
+
+}</pre>
+      <p><strong>Erklärung:</strong> Das Attribut <code>kontenListe</code> ist das Herzstück der Assoziation – hier „kennt" die Bank ihre Konto-Objekte. Der Zähler <code>naechsteKontonummer</code> sorgt später dafür, dass keine Nummer doppelt vergeben wird.</p>
+    </div>
+  </div>
+
+  <!-- Schritt 2 -->
+  <h3>Schritt 2: Der Konstruktor</h3>
+  <p>Der Konstruktor wird bei <code>new Bank("Musterbank AG")</code> aufgerufen und muss <strong>alle drei Attribute</strong> mit Startwerten belegen:</p>
+  <ul>
+    <li><code>bankName</code> bekommt den übergebenen Namen,</li>
+    <li><code>kontenListe</code> wird als <strong>leere</strong> ArrayList erstellt (sonst wäre sie <code>null</code>!),</li>
+    <li><code>naechsteKontonummer</code> startet bei <code>1001</code>.</li>
+  </ul>
+
+  <div class="task" id="task-c3">
+    <div class="task-head"><span class="task-badge">AUFGABE 4</span><h3>Schreibe den Konstruktor der Klasse Bank</h3><span class="task-done-mark">✅</span></div>
+    <textarea class="code-input" id="in-task-c3" spellcheck="false" placeholder="public Bank(String name) {
+    ...
+}"></textarea>
+    <ul class="checklist" id="cl-task-c3"></ul>
+    <div class="check-status" id="st-task-c3"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c3" disabled onclick="toggleSol('task-c3')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c3">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c3">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">public</span> <span class="cls">Bank</span>(String name) {
+    bankName            = name;
+    kontenListe         = <span class="kw">new</span> ArrayList&lt;<span class="cls">Konto</span>&gt;();
+    naechsteKontonummer = <span class="num">1001</span>;
+}</pre>
+      <p><strong>Erklärung:</strong> Ohne die Zeile <code>kontenListe = new ArrayList&lt;Konto&gt;();</code> bliebe die Liste <code>null</code> – jeder spätere Aufruf von <code>kontenListe.add(...)</code> würde das Programm mit einer <code>NullPointerException</code> abbrechen.</p>
+    </div>
+  </div>
+  <!-- Schritt 3 -->
+  <h3>Schritt 3: Konten eröffnen – <code>kontoEroeffnen()</code></h3>
+  <p>Diese Methode ist der wichtigste Baustein: Die Bank <strong>erstellt selbst</strong> ein neues Konto-Objekt, vergibt automatisch die nächste Kontonummer und merkt sich das Konto in der Liste. Sie läuft in vier Schritten ab:</p>
+  <ol>
+    <li>Neues Konto-Objekt mit <code>new Konto(naechsteKontonummer, inhaber, startBetrag, limit)</code> erstellen,</li>
+    <li>das Konto mit <code>add(...)</code> zur <code>kontenListe</code> hinzufügen,</li>
+    <li><code>naechsteKontonummer</code> um 1 erhöhen (<code>++</code>),</li>
+    <li>das neue Konto mit <code>return</code> zurückgeben.</li>
+  </ol>
+  <div class="infobox blue">
+    <div class="ib-title">🔍 Rückgabetyp beachten!</div>
+    Die Methode gibt das erstellte Konto zurück – ihr Rückgabetyp ist deshalb <code>Konto</code>, <strong>nicht</strong> <code>void</code>. So kann das Hauptprogramm mit dem neuen Konto direkt weiterarbeiten: <code>Konto anna = meineBank.kontoEroeffnen("Anna", 1000.0, 500.0);</code>
+  </div>
+
+  <div class="task" id="task-c4">
+    <div class="task-head"><span class="task-badge">AUFGABE 5</span><h3>Schreibe die Methode kontoEroeffnen()</h3><span class="task-done-mark">✅</span></div>
+    <p>Signatur: <code>public Konto kontoEroeffnen(String inhaber, double startBetrag, double limit)</code></p>
+    <textarea class="code-input" id="in-task-c4" spellcheck="false" placeholder="public Konto kontoEroeffnen(String inhaber, double startBetrag, double limit) {
+    // 1. neues Konto erstellen
+    // 2. zur Liste hinzufügen
+    // 3. Kontonummer erhöhen
+    // 4. Konto zurückgeben
+}"></textarea>
+    <ul class="checklist" id="cl-task-c4"></ul>
+    <div class="check-status" id="st-task-c4"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c4" disabled onclick="toggleSol('task-c4')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c4">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c4">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">public</span> <span class="cls">Konto</span> kontoEroeffnen(String inhaber, <span class="kw">double</span> startBetrag, <span class="kw">double</span> limit) {
+    <span class="cm">// 1. Neues Konto-Objekt erstellen – die Bank vergibt die Nummer!</span>
+    <span class="cls">Konto</span> neuesKonto = <span class="kw">new</span> <span class="cls">Konto</span>(naechsteKontonummer, inhaber, startBetrag, limit);
+
+    <span class="cm">// 2. Konto zur Liste hinzufügen</span>
+    kontenListe.add(neuesKonto);
+
+    <span class="cm">// 3. Nummer für das nächste Konto erhöhen</span>
+    naechsteKontonummer++;
+
+    System.out.println(<span class="str">"Konto eröffnet für: "</span> + inhaber
+            + <span class="str">" (Nr. "</span> + neuesKonto.getKontonummer() + <span class="str">")"</span>);
+
+    <span class="cm">// 4. Konto zurückgeben</span>
+    <span class="kw">return</span> neuesKonto;
+}</pre>
+      <p><strong>Erklärung:</strong> Hier sieht man die Interaktion der Klassen: Die Bank ruft den <em>Konstruktor von Konto</em> auf und benutzt dessen Getter <code>getKontonummer()</code>. Das erste Konto bekommt die Nummer 1001, das zweite 1002 usw. – ganz automatisch.</p>
+    </div>
+  </div>
+
+  <!-- Schritt 4 -->
+  <h3>Schritt 4: Konten suchen – <code>kontoSuchen()</code></h3>
+  <p>Ein Kunde nennt am Schalter seine Kontonummer – die Bank muss das passende Konto-Objekt finden. Dazu gehen wir mit einer <strong>for-each-Schleife</strong> alle Konten durch und vergleichen die Nummern. Zwei Fälle:</p>
+  <ul>
+    <li><strong>Treffer:</strong> <code>return k;</code> – das gefundene Konto wird sofort zurückgegeben, die Schleife bricht ab.</li>
+    <li><strong>Kein Treffer:</strong> Nach der Schleife wird <code>null</code> zurückgegeben – das Signal für „nicht gefunden".</li>
+  </ul>
+
+  <div class="task" id="task-c5">
+    <div class="task-head"><span class="task-badge">AUFGABE 6</span><h3>Schreibe die Methode kontoSuchen()</h3><span class="task-done-mark">✅</span></div>
+    <p>Signatur: <code>public Konto kontoSuchen(int nummer)</code> – nutze eine for-each-Schleife und <code>getKontonummer()</code>.</p>
+    <textarea class="code-input" id="in-task-c5" spellcheck="false" placeholder="public Konto kontoSuchen(int nummer) {
+    for (Konto k : kontenListe) {
+        ...
+    }
+    ...
+}"></textarea>
+    <ul class="checklist" id="cl-task-c5"></ul>
+    <div class="check-status" id="st-task-c5"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c5" disabled onclick="toggleSol('task-c5')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c5">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c5">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">public</span> <span class="cls">Konto</span> kontoSuchen(<span class="kw">int</span> nummer) {
+    <span class="kw">for</span> (<span class="cls">Konto</span> k : kontenListe) {
+        <span class="kw">if</span> (k.getKontonummer() == nummer) {
+            <span class="kw">return</span> k;   <span class="cm">// gefunden → sofort zurückgeben</span>
+        }
+    }
+    <span class="cm">// Schleife komplett durchlaufen, nichts gefunden:</span>
+    System.out.println(<span class="str">"Kein Konto mit Nummer "</span> + nummer + <span class="str">" gefunden."</span>);
+    <span class="kw">return null</span>;
+}</pre>
+      <p><strong>Erklärung:</strong> Der Vergleich <code>k.getKontonummer() == nummer</code> funktioniert mit <code>==</code>, weil Kontonummern <code>int</code>-Werte sind. Wer das Ergebnis der Methode benutzt, muss mit <code>if (gefunden != null)</code> prüfen, ob wirklich ein Konto gefunden wurde.</p>
+    </div>
+  </div>
+
+  <!-- Schritt 5 -->
+  <h3>Schritt 5: Alle Konten anzeigen – <code>alleKontenAnzeigen()</code></h3>
+  <p>Diese Methode gibt eine Übersicht aller Konten aus. Sie prüft zuerst mit <code>isEmpty()</code>, ob überhaupt Konten existieren, und nutzt dann die <strong>Index-Schleife</strong>, um jedes Konto mit dessen Methode <code>kontostandAusgeben()</code> auszugeben.</p>
+
+  <div class="task" id="task-c6">
+    <div class="task-head"><span class="task-badge">AUFGABE 7</span><h3>Schreibe die Methode alleKontenAnzeigen()</h3><span class="task-done-mark">✅</span></div>
+    <p>Signatur: <code>public void alleKontenAnzeigen()</code> – nutze <code>isEmpty()</code>, eine Index-Schleife mit <code>size()</code> und <code>get(i)</code>.</p>
+    <textarea class="code-input" id="in-task-c6" spellcheck="false" placeholder="public void alleKontenAnzeigen() {
+    if (kontenListe.isEmpty()) {
+        ...
+    } else {
+        for (int i = 0; ...) {
+            ...
+        }
+    }
+}"></textarea>
+    <ul class="checklist" id="cl-task-c6"></ul>
+    <div class="check-status" id="st-task-c6"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c6" disabled onclick="toggleSol('task-c6')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c6">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c6">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">public void</span> alleKontenAnzeigen() {
+    System.out.println(<span class="str">"\n=== Kontenübersicht: "</span> + bankName + <span class="str">" ==="</span>);
+
+    <span class="kw">if</span> (kontenListe.isEmpty()) {
+        System.out.println(<span class="str">"Keine Konten vorhanden."</span>);
+    } <span class="kw">else</span> {
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; kontenListe.size(); i++) {
+            kontenListe.get(i).kontostandAusgeben();
+        }
+    }
+}</pre>
+      <p><strong>Erklärung:</strong> <code>kontenListe.get(i)</code> liefert das Konto an Position <code>i</code> – darauf rufen wir direkt <code>kontostandAusgeben()</code> auf. Die Bank delegiert die Ausgabe also an jedes einzelne Konto-Objekt: Arbeitsteilung zwischen den Klassen!</p>
+    </div>
+  </div>
+
+  <!-- Schritt 6 -->
+  <h3>Schritt 6: Gesamtguthaben berechnen – <code>gesamtguthabenBerechnen()</code></h3>
+  <p>Wie viel Geld liegt insgesamt bei der Bank? Dafür nutzen wir das <strong>Akkumulator-Muster</strong>: Eine Variable <code>summe</code> startet bei 0, und in einer Schleife wird der Kontostand jedes Kontos dazuaddiert. Am Ende wird die Summe zurückgegeben – Rückgabetyp <code>double</code>.</p>
+
+  <div class="task" id="task-c7">
+    <div class="task-head"><span class="task-badge">AUFGABE 8</span><h3>Schreibe die Methode gesamtguthabenBerechnen()</h3><span class="task-done-mark">✅</span></div>
+    <p>Signatur: <code>public double gesamtguthabenBerechnen()</code> – nutze eine for-each-Schleife und <code>getKontostand()</code>.</p>
+    <textarea class="code-input" id="in-task-c7" spellcheck="false" placeholder="public double gesamtguthabenBerechnen() {
+    double summe = 0;
+    ...
+}"></textarea>
+    <ul class="checklist" id="cl-task-c7"></ul>
+    <div class="check-status" id="st-task-c7"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c7" disabled onclick="toggleSol('task-c7')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c7">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c7">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">public double</span> gesamtguthabenBerechnen() {
+    <span class="kw">double</span> summe = <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="cls">Konto</span> k : kontenListe) {
+        summe = summe + k.getKontostand();
+    }
+
+    <span class="kw">return</span> summe;
+}</pre>
+      <p><strong>Erklärung:</strong> Das Akkumulator-Muster (Sammel-Variable + Schleife) ist ein Grundmuster der Programmierung – du wirst es noch oft brauchen, z. B. für Durchschnitt, Maximum oder Zählen.</p>
+    </div>
+  </div>
+
+  <!-- Schritt 7 -->
+  <h3>Schritt 7: Das Hauptprogramm – <code>main()</code></h3>
+  <p>Jetzt lassen wir Bank und Konto zusammenarbeiten. Die <code>main</code>-Methode ist der Startpunkt des Programms. Sie ist <code>static</code>, weil die Java-Laufzeitumgebung sie aufruft, <em>bevor</em> irgendein Objekt existiert.</p>
+  <div class="infobox">
+    <div class="ib-title">💡 So interagieren die Objekte</div>
+    Die Bank <em>erstellt</em> die Konten (<code>kontoEroeffnen</code>), die Konten <em>interagieren untereinander</em> (<code>ueberweisen</code>), und die Bank <em>wertet aus</em> (<code>alleKontenAnzeigen</code>, <code>gesamtguthabenBerechnen</code>). Drei Klassenkonzepte greifen ineinander.
+  </div>
+
+  <div class="task" id="task-c8">
+    <div class="task-head"><span class="task-badge">AUFGABE 9</span><h3>Schreibe die main-Methode</h3><span class="task-done-mark">✅</span></div>
+    <p>Dein Hauptprogramm soll: <strong>(1)</strong> eine Bank „Musterbank AG" erstellen, <strong>(2)</strong> zwei Konten für Anna (1000 €, Limit 500 €) und Bernd (200 €, Limit 100 €) eröffnen, <strong>(3)</strong> Anna 200 € an Bernd überweisen lassen, <strong>(4)</strong> alle Konten anzeigen und <strong>(5)</strong> das Gesamtguthaben ausgeben.</p>
+    <textarea class="code-input" id="in-task-c8" spellcheck="false" placeholder="public static void main(String[] args) {
+    Bank meineBank = ...
+}"></textarea>
+    <ul class="checklist" id="cl-task-c8"></ul>
+    <div class="check-status" id="st-task-c8"></div>
+    <button class="btn btn-sol" id="sol-btn-task-c8" disabled onclick="toggleSol('task-c8')">🔒 Lösung anzeigen</button>
+    <div class="lock-hint" id="lh-task-c8">Die Lösung wird freigeschaltet, sobald du mindestens die Hälfte der Aufgabe programmiert hast.</div>
+    <div class="solution" id="sol-task-c8">
+      <div class="sol-title">✔ Musterlösung</div>
+<pre><span class="kw">public static void</span> main(String[] args) {
+
+    <span class="cm">// (1) Bank erstellen</span>
+    <span class="cls">Bank</span> meineBank = <span class="kw">new</span> <span class="cls">Bank</span>(<span class="str">"Musterbank AG"</span>);
+
+    <span class="cm">// (2) Konten eröffnen – die Bank vergibt die Nummern 1001 und 1002</span>
+    <span class="cls">Konto</span> anna  = meineBank.kontoEroeffnen(<span class="str">"Anna"</span>, <span class="num">1000.0</span>, <span class="num">500.0</span>);
+    <span class="cls">Konto</span> bernd = meineBank.kontoEroeffnen(<span class="str">"Bernd"</span>, <span class="num">200.0</span>, <span class="num">100.0</span>);
+
+    <span class="cm">// (3) Konto-Objekte interagieren: Überweisung</span>
+    anna.ueberweisen(<span class="num">200.0</span>, bernd);   <span class="cm">// Anna: 800 €, Bernd: 400 €</span>
+
+    <span class="cm">// (4) Übersicht über alle Konten</span>
+    meineBank.alleKontenAnzeigen();
+
+    <span class="cm">// (5) Gesamtguthaben</span>
+    System.out.println(<span class="str">"Gesamtguthaben: "</span>
+            + meineBank.gesamtguthabenBerechnen() + <span class="str">" Euro"</span>);   <span class="cm">// 1200.0 Euro</span>
+}</pre>
+      <p><strong>Erklärung:</strong> Beachte, dass <code>kontoEroeffnen(...)</code> das Konto-Objekt <em>zurückgibt</em> – deshalb können wir es in den Variablen <code>anna</code> und <code>bernd</code> speichern und direkt <code>anna.ueberweisen(200.0, bernd)</code> aufrufen. Das Gesamtguthaben bleibt bei einer Überweisung übrigens gleich: Das Geld wechselt nur das Konto!</p>
+    </div>
+  </div>
+</div>
+<!-- ================= KAPITEL 5: SIMULATOR ================= -->
+<div class="chapter">
+  <div class="chapter-head"><div class="chap-num">5</div><div><h2>Die Bank live ausprobieren: Simulator</h2><div class="lead">So verhält sich deine fertige Klasse Bank – teste alle Methoden!</div></div></div>
+
+  <p>Dieser Simulator führt <strong>genau die Methoden aus, die du gerade programmiert hast</strong>. Die Konsole unten zeigt die gleichen Ausgaben, die dein Java-Programm erzeugen würde. Probiere aus:</p>
+  <ul>
+    <li>Eröffne mindestens <strong>drei Konten</strong> – beobachte die automatischen Kontonummern.</li>
+    <li>Versuche, mehr abzuheben, als das Überziehungslimit erlaubt.</li>
+    <li>Überweise Geld und prüfe: Ändert sich das <strong>Gesamtguthaben</strong> dabei?</li>
+    <li>Suche nach einer Kontonummer, die es nicht gibt – was liefert <code>kontoSuchen()</code>?</li>
+  </ul>
+
+  <div class="sim-grid">
+    <div class="sim-panel">
+      <h3>🏦 kontoEroeffnen(...)</h3>
+      <label>Inhaber</label>
+      <input type="text" id="simName" placeholder="z. B. Clara">
+      <label>Startguthaben (€)</label>
+      <input type="number" id="simStart" value="0" step="50">
+      <label>Überziehungslimit (€)</label>
+      <input type="number" id="simLimit" value="250" step="50">
+      <button class="btn btn-sim" onclick="simEroeffnen()">Konto eröffnen</button>
+    </div>
+    <div class="sim-panel">
+      <h3>💶 Transaktionen</h3>
+      <label>Kontonummer</label>
+      <input type="number" id="simNr" placeholder="z. B. 1001">
+      <label>Betrag (€)</label>
+      <input type="number" id="simBetrag" value="100" step="10">
+      <button class="btn btn-sim" onclick="simEinzahlen()">einzahlen</button>
+      <button class="btn btn-sim" onclick="simAbheben()">abheben</button>
+      <label>Überweisen an Kontonummer</label>
+      <input type="number" id="simZiel" placeholder="Zielkonto-Nr.">
+      <button class="btn btn-sim" onclick="simUeberweisen()">ueberweisen</button>
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <button class="btn btn-sim alt" onclick="simAnzeigen()">alleKontenAnzeigen()</button>
+    <button class="btn btn-sim alt" onclick="simGesamt()">gesamtguthabenBerechnen()</button>
+    <button class="btn btn-sim alt" onclick="simSuchen()">kontoSuchen(Nr.)</button>
+    <button class="btn btn-sim alt" onclick="simReset()">🔄 Bank zurücksetzen</button>
+  </div>
+
+  <table class="konten" id="simTabelle">
+    <tr><th>Kontonummer</th><th>Inhaber</th><th>Kontostand</th><th>Limit</th></tr>
+  </table>
+  <div class="sim-console" id="simConsole">Bank gegründet: Musterbank AG
+Eröffne dein erstes Konto! ▲</div>
+</div>
+
+<!-- ================= KAPITEL 6: QUIZ ================= -->
+<div class="chapter">
+  <div class="chapter-head"><div class="chap-num">6</div><div><h2>Abschlussquiz: 10 Fragen zur Klasse Bank</h2><div class="lead">Beantworte jede Frage zuerst schriftlich – erst dann öffnet sich der Lösungshinweis.</div></div></div>
+  <p>Formuliere deine Antworten in ganzen Sätzen im Antwortfeld. Der Button <em>Lösungshinweis vergleichen</em> wird frei, sobald du eine eigene Antwort geschrieben hast.</p>
+  <div id="quizContainer"></div>
+</div>
+
+<!-- ================= ABSCHLUSS ================= -->
+<div class="chapter" id="finalChapter">
+  <div class="chapter-head"><div class="chap-num">🏁</div><div><h2>Geschafft?</h2><div class="lead">Dein Weg von Konto zu Bank im Überblick.</div></div></div>
+  <p id="finalText">Bearbeite alle Aufgaben, um die Lernplattform abzuschließen.</p>
+  <ul>
+    <li><strong>Assoziation:</strong> Die Bank „hat" Konten – gespeichert in einer <code>ArrayList&lt;Konto&gt;</code>.</li>
+    <li><strong>Objekterzeugung:</strong> Die Bank erstellt Konto-Objekte selbst und vergibt eindeutige Kontonummern.</li>
+    <li><strong>Schleifen:</strong> for-each und Index-Schleife durchlaufen die Kontenliste.</li>
+    <li><strong>null:</strong> Signalisiert „kein Konto gefunden" – immer mit <code>!= null</code> prüfen.</li>
+    <li><strong>static:</strong> <code>main()</code> gehört zur Klasse und startet das Programm ohne Objekt.</li>
+  </ul>
+  <div class="infobox blue">
+    <div class="ib-title">🚀 Zusatzaufgaben für Schnelle</div>
+    <ol>
+      <li>Schreibe eine Methode <code>kontoMitHoechstemStand()</code>, die das reichste Konto zurückgibt.</li>
+      <li>Schreibe eine Methode <code>anzahlKonten()</code>, die die Anzahl der Konten liefert.</li>
+      <li>Schreibe eine Methode <code>zinsenFuerAlle(double zinssatz)</code>, die allen Konten Zinsen gutschreibt.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="footer">Informatik · Klasse 9 · Lernplattform Konto &amp; Bank</div>
+</div>
+
+<script>
+/* ================= Aufgaben-Konfiguration ================= */
+/* Jede Codeaufgabe hat eine Checkliste: label + Regex.
+   Lösung wird frei, wenn mind. 50 % der Checks erfüllt sind. */
+var CODE_TASKS = {
+  'task-c0': [
+    {label:'Erstes Konto-Objekt mit new Konto(...) erstellen', re:/new\s+Konto\s*\(/i},
+    {label:'Zweites Konto-Objekt erstellen (zwei Mal new Konto)', re:/new\s+Konto[\s\S]*new\s+Konto/i},
+    {label:'ueberweisen(...) aufrufen', re:/\.\s*ueberweisen\s*\(/i},
+    {label:'Konto k2 als Parameter übergeben', re:/ueberweisen\s*\([^)]*k2/i},
+    {label:'kontostandAusgeben() aufrufen', re:/kontostandAusgeben\s*\(\s*\)/i}
+  ],
+  'task-c1': [
+    {label:'ArrayList<String> deklarieren', re:/ArrayList\s*<\s*String\s*>/i},
+    {label:'Liste mit new ArrayList erstellen', re:/new\s+ArrayList/i},
+    {label:'add("Anna") aufrufen', re:/add\s*\(\s*"Anna"\s*\)/i},
+    {label:'add("Bernd") aufrufen', re:/add\s*\(\s*"Bernd"\s*\)/i},
+    {label:'size() ausgeben', re:/size\s*\(\s*\)/i}
+  ],
+  'task-c2': [
+    {label:'import java.util.ArrayList;', re:/import\s+java\.util\.ArrayList\s*;/i},
+    {label:'public class Bank { ... }', re:/public\s+class\s+Bank/i},
+    {label:'Attribut String bankName', re:/String\s+bankName/i},
+    {label:'Attribut ArrayList<Konto> kontenListe', re:/ArrayList\s*<\s*Konto\s*>\s*kontenListe/i},
+    {label:'Attribut int naechsteKontonummer', re:/int\s+naechsteKontonummer/i}
+  ],
+  'task-c3': [
+    {label:'Konstruktor-Kopf public Bank(String name)', re:/public\s+Bank\s*\(\s*String\s+\w+\s*\)/i},
+    {label:'bankName mit dem Parameter belegen', re:/bankName\s*=/i},
+    {label:'kontenListe = new ArrayList<Konto>()', re:/kontenListe\s*=\s*new\s+ArrayList/i},
+    {label:'naechsteKontonummer = 1001', re:/naechsteKontonummer\s*=\s*1001/i}
+  ],
+  'task-c4': [
+    {label:'Methodenkopf mit Rückgabetyp Konto', re:/public\s+Konto\s+kontoEroeffnen\s*\(/i},
+    {label:'Neues Konto mit new Konto(naechsteKontonummer, ...)', re:/new\s+Konto\s*\(\s*naechsteKontonummer/i},
+    {label:'kontenListe.add(...)', re:/kontenListe\s*\.\s*add\s*\(/i},
+    {label:'naechsteKontonummer erhöhen (++)', re:/naechsteKontonummer\s*(\+\+|\+=\s*1|=\s*naechsteKontonummer\s*\+\s*1)/i},
+    {label:'return des neuen Kontos', re:/return\s+\w+\s*;/i}
+  ],
+  'task-c5': [
+    {label:'Methodenkopf public Konto kontoSuchen(int nummer)', re:/public\s+Konto\s+kontoSuchen\s*\(\s*int/i},
+    {label:'for-each-Schleife über kontenListe', re:/for\s*\(\s*Konto\s+\w+\s*:\s*kontenListe\s*\)/i},
+    {label:'Vergleich mit getKontonummer() == ...', re:/getKontonummer\s*\(\s*\)\s*==/i},
+    {label:'return des gefundenen Kontos in der Schleife', re:/return\s+\w+\s*;/i},
+    {label:'return null am Ende', re:/return\s+null\s*;/i}
+  ],
+  'task-c6': [
+    {label:'Methodenkopf public void alleKontenAnzeigen()', re:/public\s+void\s+alleKontenAnzeigen\s*\(\s*\)/i},
+    {label:'Prüfung mit isEmpty()', re:/isEmpty\s*\(\s*\)/i},
+    {label:'Index-Schleife mit i < kontenListe.size()', re:/for\s*\(\s*int\s+\w+\s*=\s*0\s*;[^;]*size\s*\(\s*\)/i},
+    {label:'Zugriff mit get(i)', re:/\.\s*get\s*\(\s*\w+\s*\)/i},
+    {label:'kontostandAusgeben() aufrufen', re:/kontostandAusgeben\s*\(\s*\)/i}
+  ],
+  'task-c7': [
+    {label:'Methodenkopf public double gesamtguthabenBerechnen()', re:/public\s+double\s+gesamtguthabenBerechnen\s*\(\s*\)/i},
+    {label:'Summen-Variable mit 0 initialisieren', re:/double\s+\w+\s*=\s*0/i},
+    {label:'for-each-Schleife über kontenListe', re:/for\s*\(\s*Konto\s+\w+\s*:\s*kontenListe\s*\)/i},
+    {label:'getKontostand() zur Summe addieren', re:/\+=?[^;]*getKontostand\s*\(\s*\)|getKontostand\s*\(\s*\)\s*\+/i},
+    {label:'return der Summe', re:/return\s+\w+\s*;/i}
+  ],
+  'task-c8': [
+    {label:'Methodenkopf public static void main(String[] args)', re:/public\s+static\s+void\s+main\s*\(\s*String\s*\[\s*\]\s*\w+\s*\)/i},
+    {label:'Bank mit new Bank("Musterbank AG") erstellen', re:/new\s+Bank\s*\(/i},
+    {label:'Zwei Konten mit kontoEroeffnen(...) eröffnen', re:/kontoEroeffnen[\s\S]*kontoEroeffnen/i},
+    {label:'ueberweisen(200.0, ...) aufrufen', re:/ueberweisen\s*\(\s*200/i},
+    {label:'alleKontenAnzeigen() aufrufen', re:/alleKontenAnzeigen\s*\(\s*\)/i},
+    {label:'gesamtguthabenBerechnen() ausgeben', re:/gesamtguthabenBerechnen\s*\(\s*\)/i}
+  ]
+};
+
+/* ================= Quizfragen ================= */
+var QUIZ = [
+ {q:'Welche Instanzvariablen besitzt die Klasse Bank und welche Datentypen haben sie? Erkläre die Aufgabe jeder Variable.',
+  a:'Die Klasse Bank besitzt drei Instanzvariablen:\n• String bankName – speichert den Namen der Bank (z. B. "Musterbank AG").\n• ArrayList<Konto> kontenListe – dynamisch wachsende Liste aller Konto-Objekte der Bank.\n• int naechsteKontonummer – Zähler für die nächste Kontonummer; startet bei 1001 und wird bei jeder Kontoeröffnung um 1 erhöht.'},
+ {q:'Erkläre, was eine ArrayList ist und warum sie hier statt eines normalen Arrays verwendet wird.',
+  a:'Eine ArrayList ist eine dynamische Datenstruktur aus java.util. Ihre Größe passt sich automatisch an – Elemente können beliebig hinzugefügt oder entfernt werden. Ein Array hat eine feste Größe, die beim Erstellen festgelegt werden muss. Da nicht im Voraus bekannt ist, wie viele Konten eröffnet werden, ist die ArrayList die bessere Wahl.\nSyntax: ArrayList<Konto> kontenListe = new ArrayList<Konto>();'},
+ {q:'Analysiere den Konstruktor der Klasse Bank. Was passiert beim Aufruf new Bank("Musterbank AG")?',
+  a:'Der Konstruktor public Bank(String name) wird beim Erstellen eines Bank-Objekts aufgerufen. Er setzt bankName = name (also "Musterbank AG"), erstellt eine leere ArrayList für kontenListe und setzt naechsteKontonummer = 1001. Bank meineBank = new Bank("Musterbank AG"); erzeugt ein Bank-Objekt mit genau diesen Startwerten.'},
+ {q:'Erkläre die Methode kontoEroeffnen(). Was sind ihre Parameter, was gibt sie zurück und welche Schritte führt sie aus?',
+  a:'Signatur: public Konto kontoEroeffnen(String inhaber, double startBetrag, double limit).\nParameter: Inhabername, Startguthaben, Überziehungslimit. Rückgabetyp: Konto.\nSchritte: (1) neues Konto-Objekt erstellen, (2) mit add() zur kontenListe hinzufügen, (3) naechsteKontonummer um 1 erhöhen, (4) Kontoinfo ausgeben, (5) Konto zurückgeben.\nBeispiel: meineBank.kontoEroeffnen("Anna", 1000.0, 500.0) → Konto Nr. 1001 für Anna.'},
+ {q:'Welche zwei Schleifenarten werden in der Klasse Bank verwendet? Erkläre den Unterschied und nenne je ein Beispiel aus dem Code.',
+  a:'1. For-each-Schleife: for (Konto k : kontenListe) { ... } – geht automatisch alle Elemente durch, kein Index nötig. Verwendet in kontoSuchen() und gesamtguthabenBerechnen().\n2. Index-Schleife: for (int i = 0; i < kontenListe.size(); i++) { kontenListe.get(i)... } – greift per Index zu. Verwendet in alleKontenAnzeigen().\nDie for-each-Schleife ist kürzer und lesbarer, wenn kein Index benötigt wird.'},
+ {q:'Was macht die Methode kontoSuchen(int nummer)? Was gibt sie zurück, wenn kein Konto gefunden wird? Welche Bedeutung hat null in Java?',
+  a:'Die Methode durchläuft alle Konten und vergleicht k.getKontonummer() == nummer. Bei einem Treffer wird das Konto sofort zurückgegeben (return k). Wird keines gefunden, gibt die Methode null zurück.\nnull bedeutet: kein Objekt vorhanden. Deshalb wird im Hauptprogramm mit if (gefunden != null) geprüft, um eine NullPointerException zu vermeiden.'},
+ {q:'Erkläre die Methode gesamtguthabenBerechnen(). Welchen Rückgabetyp hat sie und wie funktioniert der Algorithmus?',
+  a:'Signatur: public double gesamtguthabenBerechnen(). Rückgabetyp double – die Summe aller Kontostände.\nAlgorithmus (Akkumulator-Muster): Variable summe = 0; in einer for-each-Schleife wird k.getKontostand() jedes Kontos addiert; am Ende wird summe zurückgegeben.'},
+ {q:'Beschreibe das Konzept der Assoziation zwischen Bank und Konto. Welche Klasse „kennt" welche und wie wird das im Code sichtbar?',
+  a:'Bank hat eine Assoziation („hat-eine"-Beziehung) zu Konto:\n• Bank kennt Konto: In der ArrayList<Konto> kontenListe speichert die Bank Referenzen auf Konto-Objekte.\n• Bank erstellt Konten: In kontoEroeffnen() wird new Konto(...) aufgerufen.\n• Bank ruft Methoden von Konto auf: z. B. k.getKontonummer(), k.getKontostand().\n• Konto kennt Bank nicht – Konto hat keine Instanzvariable vom Typ Bank. Die Beziehung ist einseitig.'},
+ {q:'Verfolge den Kontostand von Bernd durch das Hauptprogramm (Start 200 €, Limit 100 €): abheben(50), abheben(300), Anna überweist 200, Zinsen 2,5 %. Gib nach jedem Schritt den Stand an.',
+  a:'Schritt 1 – Kontoeröffnung: 200,00 €\nSchritt 2 – abheben(50.0): 200 − 50 = 150,00 €\nSchritt 3 – abheben(300.0): 150 − 300 = −150 € → unter dem Limit (−100), ABGELEHNT → bleibt 150,00 €\nSchritt 4 – Überweisung von Anna (200): 150 + 200 = 350,00 €\nSchritt 5 – zinsenGutschreiben(2.5): 350 × 0,025 = +8,75 € → 358,75 €\nEndstand: 358,75 €'},
+ {q:'Die Methode main() befindet sich in der Klasse Bank. Erkläre, warum main() als static deklariert sein muss und was der Unterschied zwischen einer statischen und einer nicht-statischen Methode ist.',
+  a:'public static void main(String[] args) ist die Startmethode jedes Java-Programms. Sie muss static sein, weil die JVM das Programm startet, ohne vorher ein Bank-Objekt zu erstellen. static bedeutet: Die Methode gehört zur Klasse, nicht zu einem Objekt.\nNicht-statische Methoden (z. B. kontoEroeffnen()) gehören zu einem Objekt und werden über eine Instanz aufgerufen: meineBank.kontoEroeffnen(...). Statische Methoden ruft man über den Klassennamen auf, z. B. Math.sqrt(4).'}
+];
+
+/* ================= Fortschritt ================= */
+var done = {};
+var TOTAL = 0;
+
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function markDone(id){
+  if(done[id]) return;
+  done[id]=true;
+  var el=document.getElementById(id);
+  if(el) el.classList.add('done');
+  save();
+  updateProgress();
+}
+function updateProgress(){
+  var n=Object.keys(done).length;
+  document.getElementById('progText').textContent = n+' von '+TOTAL+' Aufgaben erledigt';
+  document.getElementById('progFill').style.width = (TOTAL? (100*n/TOTAL):0)+'%';
+  var ft=document.getElementById('finalText');
+  if(n>=TOTAL && TOTAL>0){
+    ft.innerHTML='🎉 <strong>Herzlichen Glückwunsch!</strong> Du hast alle '+TOTAL+' Aufgaben bearbeitet und kannst jetzt eine Klasse schreiben, die viele Objekte einer anderen Klasse verwaltet.';
+  } else {
+    ft.textContent='Noch '+(TOTAL-n)+' Aufgabe(n) offen – arbeite die Kapitel von oben nach unten durch.';
+  }
+}
+
+/* ================= Multiple Choice ================= */
+function mcAnswer(btn,taskId,correct){
+  var fb=document.getElementById('fb-'+taskId);
+  var opts=document.getElementById(taskId).querySelectorAll('.mc-opt');
+  if(correct){
+    opts.forEach(function(o){o.disabled=true;o.classList.remove('wrong');});
+    btn.classList.add('right');
+    fb.innerHTML='✅ <strong>Richtig!</strong>';
+    fb.style.color='#15803d';
+    fb.classList.add('show');
+    markDone(taskId);
+  } else {
+    btn.classList.add('wrong');
+    fb.innerHTML='❌ Leider falsch – lies den Abschnitt darüber noch einmal und versuche es erneut.';
+    fb.style.color='#b91c1c';
+    fb.classList.add('show');
+  }
+}
+
+/* ================= Code-Aufgaben: Live-Check & Freischaltung ================= */
+function checkCode(id){
+  var checks=CODE_TASKS[id];
+  var val=document.getElementById('in-'+id).value;
+  var ul=document.getElementById('cl-'+id);
+  var okCount=0;
+  ul.innerHTML='';
+  checks.forEach(function(c){
+    var li=document.createElement('li');
+    li.textContent=c.label;
+    if(c.re.test(val)){li.classList.add('ok');okCount++;}
+    ul.appendChild(li);
+  });
+  var st=document.getElementById('st-'+id);
+  st.textContent=okCount+' von '+checks.length+' geforderten Code-Elementen erkannt.';
+  var btn=document.getElementById('sol-btn-'+id);
+  var lh=document.getElementById('lh-'+id);
+  var unlocked = okCount>=Math.ceil(checks.length/2) && val.trim().length>=20;
+  btn.disabled=!unlocked;
+  btn.textContent=(unlocked?'🔓':'🔒')+' Lösung anzeigen';
+  lh.style.display=unlocked?'none':'block';
+  if(okCount===checks.length){markDone(id);}
+  save();
+}
+function toggleSol(id){
+  var s=document.getElementById('sol-'+id);
+  s.classList.toggle('open');
+}
+
+/* ================= Quiz aufbauen ================= */
+function buildQuiz(){
+  var c=document.getElementById('quizContainer');
+  QUIZ.forEach(function(item,i){
+    var id='task-q'+(i+1);
+    var div=document.createElement('div');
+    div.className='task';
+    div.id=id;
+    div.innerHTML=
+      '<div class="task-head"><span class="task-badge quiz">FRAGE '+(i+1)+'</span><h3>'+esc(item.q)+'</h3><span class="task-done-mark">✅</span></div>'+
+      '<textarea class="text-input" id="in-'+id+'" placeholder="Deine Antwort in ganzen Sätzen ..."></textarea>'+
+      '<div class="check-status" id="st-'+id+'">Schreibe zuerst deine eigene Antwort (mindestens 40 Zeichen).</div>'+
+      '<button class="btn btn-sol" id="sol-btn-'+id+'" disabled onclick="toggleSol(\''+id+'\');markDone(\''+id+'\')">🔒 Lösungshinweis vergleichen</button>'+
+      '<div class="solution" id="sol-'+id+'"><div class="sol-title">✔ Lösungshinweis</div><p style="white-space:pre-line">'+esc(item.a)+'</p></div>';
+    c.appendChild(div);
+    var ta=div.querySelector('textarea');
+    ta.addEventListener('input',function(){quizCheck(id);});
+  });
+}
+function quizCheck(id){
+  var v=document.getElementById('in-'+id).value.trim();
+  var btn=document.getElementById('sol-btn-'+id);
+  var st=document.getElementById('st-'+id);
+  var ok=v.length>=40;
+  btn.disabled=!ok;
+  btn.textContent=(ok?'🔓':'🔒')+' Lösungshinweis vergleichen';
+  st.textContent=ok?'Gut – jetzt kannst du deine Antwort mit dem Lösungshinweis vergleichen.':'Schreibe zuerst deine eigene Antwort (mindestens 40 Zeichen). Bisher: '+v.length+' Zeichen.';
+  save();
+}
+
+/* ================= Bank-Simulator (spiegelt Bank.java) ================= */
+var bank={name:'Musterbank AG',konten:[],naechsteNr:1001};
+function slog(msg,cls){
+  var c=document.getElementById('simConsole');
+  var s=document.createElement('div');
+  if(cls)s.className=cls;
+  s.textContent=msg;
+  c.appendChild(s);
+  c.scrollTop=c.scrollHeight;
+}
+function simTab(){
+  var t=document.getElementById('simTabelle');
+  t.innerHTML='<tr><th>Kontonummer</th><th>Inhaber</th><th>Kontostand</th><th>Limit</th></tr>';
+  bank.konten.forEach(function(k){
+    var r=t.insertRow();
+    r.insertCell().textContent=k.nr;
+    r.insertCell().textContent=k.inhaber;
+    r.insertCell().textContent=k.stand.toFixed(2)+' €';
+    r.insertCell().textContent=k.limit.toFixed(2)+' €';
+  });
+}
+function findKonto(nr){
+  for(var i=0;i<bank.konten.length;i++){if(bank.konten[i].nr===nr)return bank.konten[i];}
+  return null;
+}
+function simEroeffnen(){
+  var name=document.getElementById('simName').value.trim();
+  if(!name){slog('Fehler: Bitte einen Inhabernamen eingeben.','err');return;}
+  var start=parseFloat(document.getElementById('simStart').value)||0;
+  var limit=parseFloat(document.getElementById('simLimit').value)||0;
+  var k={nr:bank.naechsteNr,inhaber:name,stand:start,limit:limit};
+  bank.konten.push(k);
+  bank.naechsteNr++;
+  slog('Konto eröffnet für: '+name+' (Nr. '+k.nr+')');
+  document.getElementById('simName').value='';
+  simTab();
+}
+function getNrBetrag(){
+  var nr=parseInt(document.getElementById('simNr').value);
+  var b=parseFloat(document.getElementById('simBetrag').value);
+  var k=findKonto(nr);
+  if(!k){slog('Kein Konto mit Nummer '+(isNaN(nr)?'?':nr)+' gefunden. (kontoSuchen liefert null)','err');return null;}
+  if(isNaN(b)){slog('Fehler: Bitte einen Betrag eingeben.','err');return null;}
+  return {k:k,b:b};
+}
+function simEinzahlen(){
+  var r=getNrBetrag();if(!r)return;
+  if(r.b<=0){slog('Fehler: Einzahlungsbetrag muss positiv sein.','err');return;}
+  r.k.stand+=r.b;
+  slog('Einzahlung: '+r.b+' Euro auf Konto '+r.k.nr);
+  simTab();
+}
+function simAbheben(){
+  var r=getNrBetrag();if(!r)return;
+  if(r.b<=0){slog('Fehler: Abhebebetrag muss positiv sein.','err');return;}
+  if(r.k.stand-r.b>=-r.k.limit){
+    r.k.stand-=r.b;
+    slog('Abhebung: '+r.b+' Euro von Konto '+r.k.nr);
+  } else {
+    slog('Fehler: Abhebung abgelehnt – Überziehungslimit von '+r.k.limit+' Euro würde überschritten.','err');
+  }
+  simTab();
+}
+function simUeberweisen(){
+  var r=getNrBetrag();if(!r)return;
+  var zielNr=parseInt(document.getElementById('simZiel').value);
+  var ziel=findKonto(zielNr);
+  if(!ziel){slog('Kein Zielkonto mit Nummer '+(isNaN(zielNr)?'?':zielNr)+' gefunden.','err');return;}
+  slog('Überweisung von Konto '+r.k.nr+' an Konto '+ziel.nr+': '+r.b+' Euro');
+  if(r.k.stand-r.b>=-r.k.limit){
+    r.k.stand-=r.b;
+    ziel.stand+=r.b;
+    slog('Überweisung erfolgreich.');
+  } else {
+    slog('Fehler: Überweisung abgelehnt – nicht genug Guthaben.','err');
+  }
+  simTab();
+}
+function simAnzeigen(){
+  slog('');
+  slog('=== Kontenübersicht: '+bank.name+' ===','info');
+  if(bank.konten.length===0){slog('Keine Konten vorhanden.');}
+  else bank.konten.forEach(function(k){slog('Konto '+k.nr+' ('+k.inhaber+'): '+k.stand.toFixed(2)+' Euro');});
+  slog('==============================','info');
+}
+function simGesamt(){
+  var s=0;
+  bank.konten.forEach(function(k){s+=k.stand;});
+  slog('Gesamtguthaben der Bank: '+s.toFixed(2)+' Euro','info');
+}
+function simSuchen(){
+  var nr=parseInt(document.getElementById('simNr').value);
+  var k=findKonto(nr);
+  if(k){slog('kontoSuchen('+nr+') → Gefunden: '+k.inhaber+' | Kontostand: '+k.stand.toFixed(2)+' Euro','info');}
+  else{slog('kontoSuchen('+(isNaN(nr)?'?':nr)+') → null (kein Konto gefunden)','err');}
+}
+function simReset(){
+  bank={name:'Musterbank AG',konten:[],naechsteNr:1001};
+  document.getElementById('simConsole').innerHTML='';
+  slog('Bank gegründet: '+bank.name);
+  slog('Eröffne dein erstes Konto! ▲');
+  simTab();
+}
+
+/* ================= Speichern / Laden (falls möglich) ================= */
+function save(){
+  try{
+    var data={done:done,inputs:{}};
+    document.querySelectorAll('textarea').forEach(function(t){if(t.id)data.inputs[t.id]=t.value;});
+    localStorage.setItem('lp_bank_v1',JSON.stringify(data));
+  }catch(e){}
+}
+function load(){
+  try{
+    var raw=localStorage.getItem('lp_bank_v1');
+    if(!raw)return;
+    var data=JSON.parse(raw);
+    Object.keys(data.inputs||{}).forEach(function(id){
+      var t=document.getElementById(id);
+      if(t)t.value=data.inputs[id];
+    });
+    Object.keys(data.done||{}).forEach(function(id){
+      done[id]=true;
+      var el=document.getElementById(id);
+      if(el)el.classList.add('done');
+    });
+  }catch(e){}
+}
+
+/* ================= Code-Konto-Modal ================= */
+function toggleKontoModal(open){
+  document.getElementById('kontoModal').classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')toggleKontoModal(false);
+});
+
+/* ================= Initialisierung ================= */
+buildQuiz();
+TOTAL = 4 /*MC*/ + Object.keys(CODE_TASKS).length + QUIZ.length;
+Object.keys(CODE_TASKS).forEach(function(id){
+  var ta=document.getElementById('in-'+id);
+  ta.addEventListener('input',function(){checkCode(id);});
+});
+load();
+Object.keys(CODE_TASKS).forEach(function(id){checkCode(id);});
+QUIZ.forEach(function(_,i){quizCheck('task-q'+(i+1));});
+updateProgress();
+simTab();
+</script>
+</body>
+</html>
